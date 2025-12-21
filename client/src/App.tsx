@@ -1,7 +1,7 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch, useLocation } from "wouter";
+import { Route, Router as WouterRouter, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { WishlistProvider } from "./contexts/WishlistContext";
@@ -21,7 +21,13 @@ import AdminDashboard from "./pages/AdminDashboard";
 import Wishlist from "./pages/Wishlist";
 import About from "./pages/About";
 
-function Router() {
+const getWouterBase = () => {
+  const baseUrl = import.meta.env.BASE_URL;
+  if (baseUrl === "/") return "/";
+  return baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
+};
+
+function AppRouter() {
   const [location] = useLocation();
 
   return (
@@ -61,7 +67,9 @@ function App() {
         <WishlistProvider>
           <TooltipProvider>
             <Toaster />
-            <Router />
+            <WouterRouter base={getWouterBase()}>
+              <AppRouter />
+            </WouterRouter>
           </TooltipProvider>
         </WishlistProvider>
       </ThemeProvider>

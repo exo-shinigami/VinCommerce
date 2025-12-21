@@ -8,6 +8,7 @@ import { defineConfig } from "vite";
 const plugins = [react(), tailwindcss()];
 
 export default defineConfig({
+  base: process.env.VITE_BASE || "/",
   plugins,
   resolve: {
     alias: {
