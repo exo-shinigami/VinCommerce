@@ -1,0 +1,1 @@
+ALTER TABLE `carts` MODIFY COLUMN `userId` int;

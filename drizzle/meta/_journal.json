@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1765983808040,
+      "tag": "0000_unusual_exodus",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1766127160502,
+      "tag": "0001_volatile_madame_masque",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1766130858947,
+      "tag": "0002_huge_young_avengers",
+      "breakpoints": true
+    }
+  ]
+}
