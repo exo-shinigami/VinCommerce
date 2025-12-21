@@ -31,7 +31,7 @@ A modern, full-featured e-commerce platform built with React, TypeScript, and tR
 ### Quick Setup (Recommended)
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/exo-shinigami/VinCommerce
 cd VinCommerce
 cp .env.example .env
 npm run setup
@@ -48,7 +48,7 @@ If you prefer to set up step by step:
 #### 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/exo-shinigami/VinCommerce
 cd VinCommerce
 ```
 
