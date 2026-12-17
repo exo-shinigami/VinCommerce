@@ -33,6 +33,7 @@ jobs:
       - name: Build (static client)
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_STATIC_CATALOG: "true"
         run: npm run build:pages
 
       - name: SPA fallback (404.html)

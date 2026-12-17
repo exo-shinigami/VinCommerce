@@ -3,7 +3,13 @@ import { useLocation } from "wouter";
 import { ChevronRight, Star, Heart, Eye, Zap, Truck, Shield, Headphones } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
-import { SAMPLE_PRODUCT_IMAGES, getCategoryIcon } from "@/utils/sampleData";
+import {
+  SAMPLE_CATEGORIES,
+  SAMPLE_PRODUCT_IMAGES,
+  STATIC_CATALOG_ENABLED,
+  STATIC_CATALOG_PRODUCTS,
+  getCategoryIcon,
+} from "@/utils/sampleData";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { toast } from "sonner";
 import HeroCarousel from "@/components/HeroCarousel";
@@ -46,9 +52,9 @@ function ProductCard({ product, onWishlistToggle, isWishlisted }: any) {
           alt={product.name}
           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
         />
-        {product.discount && (
+        {product.discountPrice && (
           <div className="absolute top-4 right-4 bg-accent text-accent-foreground px-3 py-1.5 rounded-lg text-sm font-bold shadow-md">
-            -{product.discount}%
+            -{Math.round(((Number(product.price) - Number(product.discountPrice)) / Number(product.price)) * 100)}%
           </div>
         )}
         <button
@@ -91,14 +97,14 @@ function ProductCard({ product, onWishlistToggle, isWishlisted }: any) {
               />
             ))}
           </div>
-          <span className="text-sm text-muted-foreground">({product.reviews || 0})</span>
+          <span className="text-sm text-muted-foreground">({product.reviewCount || 0})</span>
         </div>
 
         <div className="flex items-center gap-2 mb-4">
-          <span className="text-xl font-bold">${product.price}</span>
-          {product.originalPrice && (
+          <span className="text-xl font-bold">${product.discountPrice || product.price}</span>
+          {product.discountPrice && (
             <span className="text-sm text-muted-foreground line-through">
-              ${product.originalPrice}
+              ${product.price}
             </span>
           )}
         </div>
@@ -124,12 +130,19 @@ export default function Home() {
   const { data: productsData } = trpc.products.list.useQuery({
     limit: 12,
     offset: 0,
-  });
+  }, { enabled: !STATIC_CATALOG_ENABLED });
   
   // Fetch categories
-  const { data: categoriesData } = trpc.categories.list.useQuery();
+  const { data: categoriesData } = trpc.categories.list.useQuery(undefined, {
+    enabled: !STATIC_CATALOG_ENABLED,
+  });
 
-  const allProducts = productsData || [];
+  const allProducts = STATIC_CATALOG_ENABLED
+    ? STATIC_CATALOG_PRODUCTS
+    : productsData || [];
+  const categories = STATIC_CATALOG_ENABLED
+    ? SAMPLE_CATEGORIES
+    : categoriesData || [];
 
   // Countdown timer
   useEffect(() => {
@@ -222,7 +235,7 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            {(categoriesData || []).map((category: any) => {
+            {categories.map((category: any) => {
               const IconComponent = getCategoryIcon(category.name);
               return (
                 <button

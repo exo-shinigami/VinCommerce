@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { SAMPLE_PRODUCT_IMAGES } from "@/utils/sampleData";
+import {
+  SAMPLE_PRODUCT_IMAGES,
+  STATIC_CATALOG_ENABLED,
+  STATIC_CATALOG_PRODUCTS,
+} from "@/utils/sampleData";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { toast } from "sonner";
 import {
@@ -31,12 +35,19 @@ export default function ProductDetail() {
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
   // Fetch product details from API
-  const { data: product, isLoading: productLoading } =
-    trpc.products.detail.useQuery({ id: productId });
+  const { data: productData, isLoading: productLoading } =
+    trpc.products.detail.useQuery({ id: productId }, {
+      enabled: !STATIC_CATALOG_ENABLED,
+    });
+  const product = STATIC_CATALOG_ENABLED
+    ? STATIC_CATALOG_PRODUCTS.find((item) => item.id === productId)
+    : productData;
 
   // Fetch reviews
   const { data: reviews = [], isLoading: reviewsLoading } =
-    trpc.reviews.list.useQuery({ productId: productId || 0, limit: 10 });
+    trpc.reviews.list.useQuery({ productId: productId || 0, limit: 10 }, {
+      enabled: !STATIC_CATALOG_ENABLED,
+    });
 
   // Mutations
   const utils = trpc.useUtils();
@@ -77,7 +88,7 @@ export default function ProductDetail() {
     });
   };
 
-  if (productLoading) {
+  if (!STATIC_CATALOG_ENABLED && productLoading) {
     return (
       <div className="min-h-screen bg-background py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -109,7 +120,7 @@ export default function ProductDetail() {
     );
   }
 
-  const productImages = (product as any).images?.length 
+  const productImages = (product as any).images?.length
     ? (product as any).images 
     : [
         (product as any).image || SAMPLE_PRODUCT_IMAGES[0],

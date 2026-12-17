@@ -172,6 +172,13 @@ export const SAMPLE_PRODUCTS = [
   },
 ];
 
+export const STATIC_CATALOG_ENABLED = import.meta.env.VITE_STATIC_CATALOG === "true";
+
+export const STATIC_CATALOG_PRODUCTS = SAMPLE_PRODUCTS.map((product) => ({
+  ...product,
+  images: [product.image],
+}));
+
 export function getProductImage(productId: number): string {
   return SAMPLE_PRODUCT_IMAGES[productId % SAMPLE_PRODUCT_IMAGES.length];
 }

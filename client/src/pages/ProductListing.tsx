@@ -4,7 +4,11 @@ import { Star, Heart, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { trpc } from "@/lib/trpc";
-// Note: Sample data removed - using real database data only
+import {
+  SAMPLE_CATEGORIES,
+  STATIC_CATALOG_ENABLED,
+  STATIC_CATALOG_PRODUCTS,
+} from "@/utils/sampleData";
 import { useWishlist } from "@/contexts/WishlistContext";
 import { toast } from "sonner";
 
@@ -33,12 +37,19 @@ export default function ProductListing() {
   const { data: productsData, isLoading: productsLoading } = trpc.products.list.useQuery({
     limit: 50,
     offset: 0,
-  });
+  }, { enabled: !STATIC_CATALOG_ENABLED });
 
-  const { data: categoriesData, isLoading: categoriesLoading } = trpc.categories.list.useQuery();
+  const { data: categoriesData, isLoading: categoriesLoading } = trpc.categories.list.useQuery(
+    undefined,
+    { enabled: !STATIC_CATALOG_ENABLED },
+  );
 
-  const allProducts = productsData || [];
-  const categories = categoriesData || [];
+  const allProducts = STATIC_CATALOG_ENABLED
+    ? STATIC_CATALOG_PRODUCTS
+    : productsData || [];
+  const categories = STATIC_CATALOG_ENABLED
+    ? SAMPLE_CATEGORIES
+    : categoriesData || [];
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
